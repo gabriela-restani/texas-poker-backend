@@ -1,0 +1,48 @@
+# === Bundler ===
+/.bundle
+/vendor/bundle
+
+# === Logs ===
+/log/*
+!/log/.keep
+
+# === Temporary files ===
+/tmp
+/tmp/*
+/storage/*
+!/storage/.keep
+
+# === DB artifacts (Postgres usually doesn’t generate files) ===
+/db/*.sqlite3
+/db/*.sqlite3-journal
+
+# === Environment files ===
+.env
+.env.*
+*.env
+
+# === Credentials ===
+/config/master.key
+/config/credentials/*.key
+/config/credentials/*.enc
+
+# === Coverage ===
+/coverage/
+
+# === Byebug ===
+/.byebug_history
+
+# === Docker noise ===
+/docker-compose.override.yml
+/.docker/
+/docker/*
+
+# === System ===
+.DS_Store
+Thumbs.db
+
+# === Editor ===
+.idea/
+.vscode/
+*.swp
+*~
