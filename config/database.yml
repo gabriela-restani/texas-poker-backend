@@ -4,7 +4,8 @@ default: &default
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   host: <%= ENV.fetch("DB_HOST", "localhost") %>
   username: <%= ENV.fetch("DB_USER", "postgres") %>
-  password: <%= ENV.fetch("DB_PASSWORD", "") %>
+  # Sem valor default aqui: se não tiver senha, quebra e você corrige
+  password: <%= ENV.fetch("DB_PASSWORD") %>
 
 development:
   <<: *default
@@ -16,6 +17,6 @@ test:
 
 production:
   <<: *default
-  database: <%= ENV.fetch("DB_PRODUCTION_NAME", "app_production") %>
-  username: <%= ENV.fetch("DB_PRODUCTION_USER", "app") %>
-  password: <%= ENV.fetch("DB_PRODUCTION_PASSWORD", "") %>
+  # Em prod você deve setar DB_NAME e DB_PASSWORD no ambiente.
+  # Se esquecer, o app não sobe, o que é desejado num contexto real.
+  database: <%= ENV.fetch("DB_NAME") %>
