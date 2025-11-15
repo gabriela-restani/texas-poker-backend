@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   resources :rooms, only: [:index, :create] do
     member do
+      get :state, to: "rooms#game_state"
       post :join
       post :leave
       post :start
