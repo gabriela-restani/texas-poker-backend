@@ -9,4 +9,17 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   mount ActionCable.server => '/cable'
+
+  resources :players, only: [:create, :destroy]
+
+  resources :rooms, only: [:index, :create] do
+    member do
+      post :join
+      post :leave
+      post :start
+      post :action, to: "rooms#player_action"
+      post :next_phase
+      post :end, to: "rooms#end_game"
+    end
+  end
 end
