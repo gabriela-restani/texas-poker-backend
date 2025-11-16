@@ -1,4 +1,6 @@
 class RoomsController < ApplicationController
+  wrap_parameters format: []
+
   # GET /rooms
   # Lista todas as salas
   def index
@@ -10,7 +12,7 @@ class RoomsController < ApplicationController
         name: room.name,
         max_players: room.max_players,
         current_players: room.players.count,
-        players: room.players.map { |p| { id: p.id, name: p.name } },
+        players: room.players.map { |player| { id: player.id, name: player.name } },
         has_game: room.game.present?,
         game_status: room.game&.status
       }
@@ -143,10 +145,14 @@ class RoomsController < ApplicationController
       return
     end
 
+    # Pegar o parâmetro 'action' que é filtrado pelo Rails
+    # Usar request.request_parameters que tem os parâmetros do body antes do filtering
+    action_param = request.request_parameters['action'] || request.request_parameters[:action]
+
     engine = Poker::GameEngine.new(game)
     result = engine.apply_action(
       player_id: params[:player_id].to_i,
-      action: params[:action],
+      action: action_param,
       amount: params[:amount]
     )
 
@@ -161,7 +167,7 @@ class RoomsController < ApplicationController
       
       RoomChannel.broadcast_to room, {
         type: "player_action",
-        action: params[:action],
+        action: action_param,
         player_id: params[:player_id],
         amount: params[:amount],
         state: state
@@ -227,9 +233,35 @@ class RoomsController < ApplicationController
     render json: { message: "Jogo encerrado" }
   end
 
+  # GET /rooms/:id/state
+  # Consulta o estado atual do jogo para um jogador
+  # Params: { player_id: 1 }
+  def game_state
+    room = Room.find(params[:id])
+    game = room.game
+
+    unless game
+      render json: { error: "Jogo não iniciado" }, status: :unprocessable_entity
+      return
+    end
+
+    player_id = params[:player_id]&.to_i
+
+    if player_id.nil?
+      # Retorna estado completo (sem filtrar cartas)
+      render json: game.state
+    else
+      # Retorna estado personalizado para o jogador
+      engine = Poker::GameEngine.new(game)
+      state = engine.state_for_player(player_id)
+      render json: state
+    end
+  end
+
   private
 
   def room_params
     params.require(:room).permit(:name, :max_players)
   end
 end
+
