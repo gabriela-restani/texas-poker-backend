@@ -6,6 +6,4 @@ class Game < ApplicationRecord
     running: "running",
     finished: "finished"
   }
-
-  serialize :state, coder: JSON
 end
