@@ -14,7 +14,7 @@ module Poker
       player["folded"] = true
       
       # Se só sobrou 1 jogador ativo, ele vence automaticamente
-      active_players = @state["players"].reject { |p| p["folded"] }
+      active_players = @state["players"].reject { |player| player["folded"] }
       if active_players.length == 1
         @state["winner_id"] = active_players.first["id"]
         @state["phase"] = "showdown"
@@ -127,11 +127,13 @@ module Poker
       return true if active_players.length <= 1
 
       # Todos os jogadores ativos precisam ter apostado o mesmo valor
-      # E todos tiveram a chance de agir (passaram pelo last_raiser)
+      # E todos tiveram a chance de agir
       all_bets_equal = active_players.all? { |p| p["current_bet"] == @state["current_bet"] || p["chips"] == 0 }
       
-      # Verifica se todos tiveram a chance de agir
-      everyone_acted = @state["players_acted"]&.length == active_players.length
+      # Verifica se todos os jogadores ativos agiram
+      active_player_ids = active_players.map { |player| player["id"] }
+      players_acted = @state["players_acted"] || []
+      everyone_acted = active_player_ids.all? { |player_id| players_acted.include?(player_id) }
 
       all_bets_equal && everyone_acted
     end
