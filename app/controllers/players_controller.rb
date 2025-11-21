@@ -3,6 +3,12 @@ class PlayersController < ApplicationController
   # Cria um novo jogador
   # Params: { name: "Alice", chips: 1000 } ou { name: "Bob" }
   def create
+    # Verifica se já existe um jogador com esse nome
+    if Player.exists?(name: player_params[:name])
+      render json: { error: "Já existe um jogador com esse nome, digite outro" }, status: :unprocessable_entity
+      return
+    end
+
     player = Player.new(player_params)
     
     if player.save
