@@ -13,7 +13,8 @@ module Poker
 
       player["folded"] = true
       
-      # Se só sobrou 1 jogador ativo, ele vence automaticamente
+      return { success: true, action: "fold" } unless @state["players"]
+      
       active_players = @state["players"].reject { |player| player["folded"] }
       if active_players.length == 1
         @state["winner_id"] = active_players.first["id"]
@@ -121,6 +122,8 @@ module Poker
 
     # Verifica se a rodada de apostas terminou
     def betting_round_complete?
+      return false unless @state["players"]
+      
       active_players = @state["players"].reject { |p| p["folded"] }
       
       # Se só tem 1 jogador ativo, terminou
@@ -140,6 +143,8 @@ module Poker
 
     # Reseta as apostas para a próxima rodada
     def reset_for_next_round
+      return unless @state["players"]
+      
       @state["players"].each do |player|
         player["current_bet"] = 0
       end
@@ -158,6 +163,7 @@ module Poker
     private
 
     def find_player(player_id)
+      return nil unless @state["players"]
       @state["players"].find { |p| p["id"] == player_id }
     end
   end

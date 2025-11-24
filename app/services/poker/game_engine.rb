@@ -39,6 +39,8 @@ module Poker
         "players_acted" => []
       }
 
+      @betting_manager = BettingManager.new(@state)
+
       # Coloca os blinds
       post_blinds(small_blind_index, big_blind_index)
       
@@ -66,6 +68,9 @@ module Poker
         @state["phase"] = "river"
       when "river"
         @state["phase"] = "showdown"
+        persist!
+        return { phase: "showdown" }
+      when "showdown"
         return determine_winner
       end
 
@@ -77,7 +82,7 @@ module Poker
     # Aplica uma ação de um jogador
     def apply_action(player_id:, action:, amount: nil)
       return { error: "Não é sua vez, é a de #{@state["current_turn_player_id"]}" } unless @state["current_turn_player_id"] == player_id
-      return { error: "Jogo já terminou" } if @state["phase"] == "showdown"
+      return { error: "Jogo já terminou" } if @state["phase"] == "finished"
 
       result = case action
       when "fold"
@@ -103,7 +108,12 @@ module Poker
         return determine_winner
       end
 
-      # Avança para o próximo jogador
+      # Verifica se a rodada de apostas terminou
+      if @betting_manager.betting_round_complete?
+        return next_phase
+      end
+
+      # Avança para o próximo jogador (já pula os que deram fold)
       advance_turn
       
       persist!
@@ -111,6 +121,8 @@ module Poker
 
     # Determina o vencedor no showdown
     def determine_winner
+      return { error: "Estado do jogo inválido" } unless @state["players"]
+      
       active_players = @state["players"].reject { |p| p["folded"] }
 
       # Se só tem 1 jogador, ele vence
@@ -121,12 +133,17 @@ module Poker
         # Atualizar as fichas do jogador no banco de dados
         Player.find(winner["id"]).update!(chips: winner["chips"])
         
-        return {
+        @state["phase"] = "finished"
+        @state["winner_data"] = {
           winner_id: winner["id"],
           winner_name: winner["name"],
           pot: @state["pot"],
           winning_hand: "Todos desistiram"
         }
+        
+        persist!
+        
+        return @state["winner_data"]
       end
 
       evaluated_hands = active_players.map do |player|
@@ -154,11 +171,12 @@ module Poker
       
       update_players_chips
       
-      result = {
+      @state["winner_data"] = {
         winners: winners.map { |w| {
           id: w[:player]["id"],
           name: w[:player]["name"],
           hand: w[:hand][:name],
+          hand_cards: w[:hand][:cards],
           cards: w[:player]["cards"],
           amount_won: pot_share
         }},
@@ -167,7 +185,7 @@ module Poker
       }
 
       persist!
-      result
+      @state["winner_data"]
     end
 
     # Retorna o estado atual visível para um jogador específico
@@ -188,6 +206,7 @@ module Poker
         your_chips: player&.dig("chips"),
         your_current_bet: player&.dig("current_bet"),
         betting_round_complete: @betting_manager.betting_round_complete?,
+        winner_data: @state["phase"] == "finished" ? @state["winner_data"] : nil,
         players: @state["players"].map do |p|
           {
             id: p["id"],
@@ -246,6 +265,8 @@ module Poker
     end
 
     def advance_turn
+      return unless @state["players"]
+      
       active_players = @state["players"].reject { |p| p["folded"] }
       return if active_players.length <= 1
 
@@ -262,6 +283,8 @@ module Poker
     end
 
     def advance_to_first_active_player_after_dealer
+      return unless @state["players"]
+      
       active_players = @state["players"].reject { |p| p["folded"] }
       dealer_idx = @state["dealer_idx"]
       
