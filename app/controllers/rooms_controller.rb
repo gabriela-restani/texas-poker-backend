@@ -11,10 +11,7 @@ class RoomsController < ApplicationController
         id: room.id,
         name: room.name,
         max_players: room.max_players,
-        current_players: room.players.count,
-        players: room.players.map { |player| { id: player.id, name: player.name } },
-        has_game: room.game.present?,
-        game_status: room.game&.status
+        current_players: room.players,
       }
     }
   end
@@ -29,7 +26,8 @@ class RoomsController < ApplicationController
       render json: {
         id: room.id,
         name: room.name,
-        max_players: room.max_players
+        max_players: room.max_players,
+        current_players: room.players
       }, status: :created
     else
       render json: { errors: room.errors.full_messages }, status: :unprocessable_entity
@@ -59,25 +57,22 @@ class RoomsController < ApplicationController
     RoomChannel.broadcast_to room, {
       type: "player_joined",
       player: { id: player.id, name: player.name },
-      current_players: room.players.count
+      current_players: room.players.count,
+      players: room.players.map { |p| { id: p.id, name: p.name } }
     }
 
     render json: {
-      message: "Jogador entrou na sala",
-      room_id: room.id,
-      player_id: player.id
+      message: "Player joined successfully",
     }
   end
 
-  # POST /rooms/:id/leave
-  # Jogador sai da sala
-  # Params: { player_id: 1 }
+
   def leave
     room = Room.find(params[:id])
     player = Player.find(params[:player_id])
 
     unless room.players.include?(player)
-      render json: { error: "Jogador não está na sala" }, status: :unprocessable_entity
+      render json: { error: "Player is not in the room" }, status: :unprocessable_entity
       return
     end
 
@@ -90,7 +85,7 @@ class RoomsController < ApplicationController
       current_players: room.players.count
     }
 
-    render json: { message: "Jogador saiu da sala" }
+    render json: { message: "Player left successfully" }
   end
 
   # POST /rooms/:id/start
@@ -104,7 +99,7 @@ class RoomsController < ApplicationController
     end
 
     if room.game.present?
-      render json: { error: "Jogo já existe" }, status: :unprocessable_entity
+      render json: { error: "Game already exists" }, status: :unprocessable_entity
       return
     end
 
@@ -126,11 +121,11 @@ class RoomsController < ApplicationController
       RoomChannel.broadcast_to room, {
         type: "game_started",
         state: state,
-        message: "O jogo começou!"
+        message: "Game started!"
       }
     end
 
-    render json: { message: "Jogo iniciado", game_id: game.id }
+    render json: { message: "Game started", game_id: game.id }
   end
 
   # POST /rooms/:id/action
@@ -141,7 +136,7 @@ class RoomsController < ApplicationController
     game = room.game
 
     unless game
-      render json: { error: "Jogo não iniciado" }, status: :unprocessable_entity
+      render json: { error: "Game not started" }, status: :unprocessable_entity
       return
     end
 
@@ -218,7 +213,7 @@ class RoomsController < ApplicationController
     game = room.game
 
     unless game
-      render json: { error: "Jogo não iniciado" }, status: :unprocessable_entity
+      render json: { error: "Game not started" }, status: :unprocessable_entity
       return
     end
 
@@ -241,7 +236,7 @@ class RoomsController < ApplicationController
     game = room.game
 
     unless game
-      render json: { error: "Jogo não iniciado" }, status: :unprocessable_entity
+      render json: { error: "Game not started" }, status: :unprocessable_entity
       return
     end
 
