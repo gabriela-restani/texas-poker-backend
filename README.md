@@ -1,34 +1,58 @@
-## Configurando o projeto em dev
+# Texas Hold'em Poker - Backend API
 
-### Clone o repositório `texas-poker`
-O repositório `texas-poker` contém a configuração do docker-compose e as envs necessárias para subir local
+API backend em Ruby on Rails para jogo de Texas Hold'em Poker com suporte a tempo real via WebSocket.
 
-- SSH:
+## 📋 Documentação
+
+- [POKER_RULES.md](POKER_RULES.md) - Regras do poker e detalhes da implementação
+- [TESTING_GUIDE.md](TESTING_GUIDE.md) - Guia completo para testes via HTTP e WebSocket
+- [USAGE_EXAMPLES.md](USAGE_EXAMPLES.md) - Exemplos de uso da engine de poker
+
+## 🚀 Setup
+
+### Clone o repositório principal
 ```bash
 git clone git@github.com:gabriela-restani/texas-poker.git
+cd texas-poker
 ```
 
-- HTTPS:
-```bash
-git clone https://github.com/gabriela-restani/texas-poker.git
-```
-
-### Clone o backend e o frontend dentro de texas-poker
-Dentro do repositório `texas-poker`, clone o backend:
-
-- SSH
+### Clone o backend
 ```bash
 git clone git@github.com:gabriela-restani/texas-poker-backend.git
 ```
 
 ### Subindo a aplicação
-Dentro do repositório `texas-poker`, execute:
-
 ```bash
 docker compose up texas-poker-backend
 ```
 
-Esse comando vai subir o backend, banco de dados postgres e o redis.
+Acesse em `http://localhost:3000` ou na porta configurada por você
 
-Após subir o projeto, basta acessar `http://localhost:3050` ou a porta configurada nas envs.
+## 🛠️ Melhorias Sugeridas
+
+### Qualidade
+- [ ] Adicionar cobertura de testes (RSpec + SimpleCov)
+- [ ] Adicionar job de testes no GitHub Actions
+- [ ] Documentação da API (Swagger/OpenAPI)
+
+### Funcionalidades
+- [ ] Permitir mais de um jogo por sala
+- [ ] Timeout para jogadores inativos
+- [ ] Melhoria no retorno de estado
+- [ ] Autenticação de usuário, caso a informação do usuário se perca no front
+
+### Segurança
+- [ ] Autenticação (JWT)
+- [ ] Autorização por sala
+- [ ] Rate limiting
+
+### DevOps
+- [ ] Pipeline de deploy
+- [ ] Monitoring
+- [ ] Ambiente de staging
+
+### Código
+- [ ] Extrair configurações (blinds, timeouts)
+- [ ] State Machine para fases do jogo
+- [ ] Melhorar mensagens de erro
 
