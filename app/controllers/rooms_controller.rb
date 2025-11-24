@@ -104,13 +104,18 @@ class RoomsController < ApplicationController
     end
 
     # Cria o jogo
-    game = room.create_game!
-    engine = Poker::GameEngine.new(game)
-    
-    result = engine.start(room.players)
+    begin
+      game = room.create_game!(status: "running")
+      engine = Poker::GameEngine.new(game)
+      
+      result = engine.start(room.players)
 
-    if result[:error]
-      render json: { error: result[:error] }, status: :unprocessable_entity
+      if result[:error]
+        render json: { error: result[:error] }, status: :unprocessable_entity
+        return
+      end
+    rescue ActiveRecord::RecordInvalid => e
+      render json: { error: e.message }, status: :unprocessable_entity
       return
     end
 
@@ -140,8 +145,6 @@ class RoomsController < ApplicationController
       return
     end
 
-    # Pegar o parâmetro 'action' que é filtrado pelo Rails
-    # Usar request.request_parameters que tem os parâmetros do body antes do filtering
     action_param = request.request_parameters['action'] || request.request_parameters[:action]
 
     engine = Poker::GameEngine.new(game)

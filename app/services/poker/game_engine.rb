@@ -46,6 +46,7 @@ module Poker
       @state["current_turn_player_id"] = player_states[(big_blind_index + 1) % players.length]["id"]
 
       persist!
+      { success: true }
     end
 
     def next_phase
