@@ -1,24 +1,34 @@
-# README
+## Configurando o projeto em dev
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+### Clone o repositório `texas-poker`
+O repositório `texas-poker` contém a configuração do docker-compose e as envs necessárias para subir local
 
-Things you may want to cover:
+- SSH:
+```bash
+git clone git@github.com:gabriela-restani/texas-poker.git
+```
 
-* Ruby version
+- HTTPS:
+```bash
+git clone https://github.com/gabriela-restani/texas-poker.git
+```
 
-* System dependencies
+### Clone o backend e o frontend dentro de texas-poker
+Dentro do repositório `texas-poker`, clone o backend:
 
-* Configuration
+- SSH
+```bash
+git clone git@github.com:gabriela-restani/texas-poker-backend.git
+```
 
-* Database creation
+### Subindo a aplicação
+Dentro do repositório `texas-poker`, execute:
 
-* Database initialization
+```bash
+docker compose up texas-poker-backend
+```
 
-* How to run the test suite
+Esse comando vai subir o backend, banco de dados postgres e o redis.
 
-* Services (job queues, cache servers, search engines, etc.)
+Após subir o projeto, basta acessar `http://localhost:3050` ou a porta configurada nas envs.
 
-* Deployment instructions
-
-* ...
