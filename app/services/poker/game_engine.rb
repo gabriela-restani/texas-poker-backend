@@ -173,15 +173,20 @@ module Poker
     def state_for_player(player_id)
       player = @state["players"].find { |p| p["id"] == player_id }
       
+      # Completa community_cards com "XX" até ter 5 cartas
+      community_cards = @state["community_cards"].dup
+      (5 - community_cards.length).times { community_cards << "XX" }
+      
       {
         phase: @state["phase"],
         pot: @state["pot"],
         current_bet: @state["current_bet"],
         current_turn_player_id: @state["current_turn_player_id"],
-        community_cards: @state["community_cards"],
+        community_cards: community_cards,
         your_cards: player&.dig("cards"),
         your_chips: player&.dig("chips"),
         your_current_bet: player&.dig("current_bet"),
+        betting_round_complete: @betting_manager.betting_round_complete?,
         players: @state["players"].map do |p|
           {
             id: p["id"],
